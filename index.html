@@ -1,0 +1,1965 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ระบบบันทึกข้อมูลกรมธรรม์และรายละเอียดรถ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-disabled: #edf2f7;
+      --border: #d5dce4;
+      --border-focus: #2563eb;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --text-placeholder: #94a3b8;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --accent-amber: #d97706;
+      --accent-amber-hover: #b45309;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+      --success: #15803d;
+      --success-soft: #f0fdf4;
+      --success-border: #bbf7d0;
+      --radius: 8px;
+      --radius-sm: 6px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Sarabun", "Noto Sans Thai", "Tahoma", "Leelawadee UI", Arial, sans-serif;
+      font-size: 14px;
+      color: var(--text-main);
+      background: linear-gradient(180deg, #e8eef6 0%, var(--bg-page) 220px);
+      padding: 20px 16px 40px;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+
+    /* Top Header */
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding: 16px 22px;
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      color: #ffffff;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .header-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: #ffffff;
+    }
+
+    .page-header h1 {
+      font-size: 19px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+      line-height: 1.25;
+    }
+
+    .page-header p {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.85);
+      margin-top: 2px;
+    }
+
+    .header-badges {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    /* Card Sections */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      padding: 20px 22px 18px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .section-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      background: #dbeafe;
+      color: #1e40af;
+      font-size: 12.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .section-num.corp {
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .section-num.car {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .section-title.muted {
+      color: #475569;
+    }
+
+    .section-title.red {
+      color: #991b1b;
+    }
+
+    .section-note {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .section-note .req-mark {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    /* Grid System */
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0 -8px 14px -8px;
+      align-items: flex-end;
+    }
+
+    .row:last-child {
+      margin-bottom: 0;
+    }
+
+    .col {
+      padding: 0 8px;
+      min-width: 0;
+    }
+
+    .col-25 { flex: 0 0 25%; max-width: 25%; }
+    .col-20 { flex: 0 0 20%; max-width: 20%; }
+    .col-33 { flex: 0 0 33.3333%; max-width: 33.3333%; }
+    .col-50 { flex: 0 0 50%; max-width: 50%; }
+    .col-75 { flex: 0 0 75%; max-width: 75%; }
+    .col-100 { flex: 0 0 100%; max-width: 100%; }
+
+    .col-dob { flex: 0 0 18%; max-width: 18%; }
+    .col-gender { flex: 0 0 11%; max-width: 11%; }
+    .col-job { flex: 0 0 24%; max-width: 24%; }
+    .col-place { flex: 0 0 17%; max-width: 17%; }
+    .col-branch { flex: 0 0 10%; max-width: 10%; }
+    .col-nation { flex: 0 0 20%; max-width: 20%; }
+
+    .split-house {
+      display: flex;
+      gap: 8px;
+    }
+    .split-house > .field-house { flex: 0 0 62%; min-width: 0; }
+    .split-house > .field-moo { flex: 1; min-width: 0; }
+
+    /* Labels */
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: #334155;
+      margin-bottom: 5px;
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .req {
+      color: var(--danger);
+      margin-left: 2px;
+      font-weight: 700;
+    }
+
+    .label-hint-red {
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 500;
+      background: var(--danger-soft);
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    /* Controls */
+    .form-control {
+      width: 100%;
+      height: 36px;
+      padding: 5px 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: var(--text-main);
+      background-color: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background-color 0.15s;
+    }
+
+    .form-control::placeholder {
+      color: var(--text-placeholder);
+      font-size: 12.5px;
+    }
+
+    .form-control:hover:not(:disabled):not([readonly]) {
+      border-color: #94a3b8;
+    }
+
+    .form-control:focus {
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+    }
+
+    .form-control:disabled,
+    .form-control[readonly] {
+      background-color: var(--bg-disabled);
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    .form-control.is-invalid {
+      border-color: var(--danger) !important;
+      background-color: #fffafa;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.12);
+    }
+
+    select.form-control {
+      padding-right: 26px;
+      cursor: pointer;
+    }
+
+    select.form-control.is-placeholder {
+      color: var(--text-placeholder);
+    }
+
+    select.form-control option {
+      color: var(--text-main);
+    }
+
+    /* Input Group */
+    .input-group {
+      display: flex;
+      width: 100%;
+      position: relative;
+    }
+
+    .input-group-addon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-right: none;
+      border-radius: var(--radius-sm) 0 0 var(--radius-sm);
+      color: #64748b;
+    }
+
+    .input-group-addon svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .input-group .form-control {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .input-group .input-group-addon + .form-control {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    .input-group.has-btn .form-control {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    .input-group-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      min-width: 36px;
+      height: 36px;
+      background-color: #334155;
+      border: 1px solid #334155;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      color: #ffffff;
+      cursor: pointer;
+      position: relative;
+      transition: background-color 0.15s;
+    }
+
+    .input-group-btn:hover {
+      background-color: #1e293b;
+    }
+
+    .input-group-btn.disabled {
+      background-color: #cbd5e1;
+      border-color: #cbd5e1;
+      color: #64748b;
+    }
+
+    .input-group-btn svg {
+      width: 15px;
+      height: 15px;
+      fill: currentColor;
+    }
+
+    .hidden-date-picker {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+
+    /* Money Box */
+    .money-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-top: 4px;
+    }
+
+    .money-box-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .money-box-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .auto-calc-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #475569;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .form-control.money-input {
+      font-weight: 600;
+      text-align: right;
+      color: #0f172a;
+      background-color: #ffffff;
+    }
+
+    .form-control.money-input.total-field {
+      background-color: #eff6ff;
+      border-color: #93c5fd;
+      color: #1d4ed8;
+      font-size: 14.5px;
+    }
+
+    /* Corporate Highlight */
+    .corp-card.is-active {
+      border-color: #93c5fd;
+      background: #fbfdff;
+    }
+
+    .corp-status-pill {
+      font-size: 11.5px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    .corp-card.is-active .corp-status-pill {
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 14px 22px;
+      background-color: var(--bg-card);
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      margin-bottom: 16px;
+    }
+
+    .action-left, .action-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      height: 38px;
+      padding: 0 22px;
+      font-size: 14px;
+      font-family: inherit;
+      font-weight: 600;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .btn svg {
+      width: 16px;
+      height: 16px;
+      fill: currentColor;
+    }
+
+    .btn-save {
+      background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }
+
+    .btn-save:hover {
+      background: linear-gradient(180deg, #1d4ed8 0%, #1e40af 100%);
+      transform: translateY(-1px);
+    }
+
+    .btn-back {
+      background-color: var(--accent-amber);
+      border-color: #b45309;
+      color: #fff;
+    }
+
+    .btn-back:hover {
+      background-color: var(--accent-amber-hover);
+    }
+
+    .btn-secondary {
+      background-color: #fff;
+      border-color: var(--border);
+      color: #334155;
+      padding: 0 14px;
+      font-size: 12.5px;
+      font-weight: 500;
+      height: 34px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-edit-sm {
+      background-color: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1d4ed8;
+      height: 26px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-edit-sm:hover {
+      background-color: #dbeafe;
+    }
+
+    .btn-danger-sm {
+      background-color: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #dc2626;
+      height: 26px;
+      padding: 0 10px;
+      font-size: 12px;
+      font-weight: 500;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+
+    .btn-danger-sm:hover {
+      background-color: #fee2e2;
+    }
+
+    /* Status Banner */
+    .status-banner {
+      display: none;
+      margin-bottom: 16px;
+      padding: 12px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .status-banner.success {
+      display: block;
+      background-color: var(--success-soft);
+      border: 1px solid var(--success-border);
+      color: var(--success);
+    }
+
+    .status-banner.error {
+      display: block;
+      background-color: var(--danger-soft);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+    }
+
+    /* Saved Records Table */
+    .saved-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .saved-header h3 {
+      font-size: 15px;
+      color: var(--text-main);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .count-pill {
+      background: #e0e7ff;
+      color: #3730a3;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .saved-tools {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .search-box {
+      height: 34px;
+      padding: 4px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 12.5px;
+      font-family: inherit;
+      width: 210px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: var(--radius-sm);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th, td {
+      padding: 9px 11px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }
+
+    th {
+      background-color: #f8fafc;
+      color: #475569;
+      font-weight: 600;
+      font-size: 12.5px;
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 28px 16px;
+      font-size: 13.5px;
+    }
+
+    .plate-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 12px;
+      color: #0f172a;
+    }
+
+    @media (max-width: 980px) {
+      .col-25, .col-20, .col-33, .col-dob, .col-gender, .col-job, .col-place, .col-branch, .col-nation {
+        flex: 0 0 50%;
+        max-width: 50%;
+        margin-bottom: 10px;
+      }
+      .col-75 {
+        flex: 0 0 100%;
+        max-width: 100%;
+      }
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 10px 8px 28px; }
+      .card { padding: 14px; }
+      .page-header { padding: 14px; }
+      .col-25, .col-20, .col-33, .col-50, .col-75,
+      .col-dob, .col-gender, .col-job, .col-place, .col-branch, .col-nation {
+        flex: 0 0 100%;
+        max-width: 100%;
+        margin-bottom: 10px;
+      }
+      .search-box { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Header -->
+    <header class="page-header">
+      <div class="header-title-wrap">
+        <div class="header-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M18.92 6.01A1.5 1.5 0 0017.5 5h-11c-.66 0-1.22.42-1.42 1.01L3 12v8a1 1 0 001 1h1a1 1 0 001-1v-1h12v1a1 1 0 001 1h1a1 1 0 001-1v-8l-2.08-5.99zM6.5 16a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm11 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+        </div>
+        <div>
+          <h1>แบบฟอร์มบันทึกข้อมูลกรมธรรม์และรายละเอียดรถ</h1>
+          <p>บันทึกข้อมูลในเครื่องอัตโนมัติ (LocalStorage) พร้อมส่งออกไฟล์ Excel (CSV) ได้ทันที</p>
+        </div>
+      </div>
+      <div class="header-badges">
+        <span class="badge" id="modeBadge">โหมด: เพิ่มรายการใหม่</span>
+        <span class="badge">บันทึกแล้ว: <strong id="headerCount">0</strong> รายการ</span>
+      </div>
+    </header>
+
+    <div id="statusBanner" class="status-banner" role="alert"></div>
+
+    <form id="insuranceForm" novalidate>
+
+      <!-- Section 1: Customer & Policy -->
+      <section class="card">
+        <div class="section-head">
+          <div class="section-title">
+            <span class="section-num">1</span>
+            <span>ข้อมูลผู้เอาประกันภัยและที่อยู่</span>
+          </div>
+          <div class="section-note">ช่องที่มีเครื่องหมาย <span class="req-mark">*</span> จำเป็นต้องกรอก</div>
+        </div>
+
+        <!-- Row 1 -->
+        <div class="row">
+          <div class="col col-25">
+            <label class="form-label" for="policyNo">เลขที่กรมธรรม์</label>
+            <input type="text" id="policyNo" name="policyNo" class="form-control" placeholder="ระบบสร้างอัตโนมัติ" readonly>
+          </div>
+          <div class="col col-25">
+            <label class="form-label" for="customerType">ประเภทผู้เอาประกัน</label>
+            <select id="customerType" name="customerType" class="form-control">
+              <option value="บุคคลธรรมดา" selected>บุคคลธรรมดา</option>
+              <option value="นิติบุคคล">นิติบุคคล</option>
+            </select>
+          </div>
+          <div class="col col-25">
+            <label class="form-label" for="idType">หลักฐานแสดงตัวตน</label>
+            <select id="idType" name="idType" class="form-control">
+              <option value="บัตรประชาชน" selected>บัตรประจำตัวประชาชน</option>
+              <option value="หนังสือเดินทาง">หนังสือเดินทาง (Passport)</option>
+              <option value="เลขประจำตัวผู้เสียภาษี">เลขประจำตัวผู้เสียภาษี</option>
+              <option value="ทะเบียนนิติบุคคล">หนังสือรับรอง/ทะเบียนนิติบุคคล</option>
+              <option value="ใบขับขี่">ใบอนุญาตขับขี่</option>
+              <option value="บัตรข้าราชการ">บัตรประจำตัวข้าราชการ</option>
+              <option value="บัตรต่างด้าว">บัตรประจำตัวคนซึ่งไม่มีสัญชาติไทย</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+          <div class="col col-25">
+            <label class="form-label" for="idNumber"><span>เลขที่เอกสาร<span class="req">***</span></span></label>
+            <input type="text" id="idNumber" name="idNumber" class="form-control" placeholder="กรอกเลขที่บัตร 13 หลัก / เอกสาร" maxlength="20" required>
+          </div>
+        </div>
+
+        <!-- Row 2 -->
+        <div class="row">
+          <div class="col col-25">
+            <label class="form-label" for="prefix">คำนำหน้า</label>
+            <select id="prefix" name="prefix" class="form-control">
+              <option value="คุณ" selected>คุณ</option>
+              <option value="นาย">นาย</option>
+              <option value="นาง">นาง</option>
+              <option value="นางสาว">นางสาว</option>
+              <option value="เด็กชาย">เด็กชาย</option>
+              <option value="เด็กหญิง">เด็กหญิง</option>
+              <option value="ดร.">ดร.</option>
+              <option value="ว่าที่ร้อยตรี">ว่าที่ร้อยตรี</option>
+              <option value="บริษัท">บริษัท</option>
+              <option value="บริษัท จำกัด (มหาชน)">บริษัท จำกัด (มหาชน)</option>
+              <option value="ห้างหุ้นส่วนจำกัด">ห้างหุ้นส่วนจำกัด</option>
+              <option value="ห้างหุ้นส่วนสามัญ">ห้างหุ้นส่วนสามัญ</option>
+              <option value="ร้าน">ร้าน</option>
+              <option value="มูลนิธิ">มูลนิธิ</option>
+              <option value="สมาคม">สมาคม</option>
+              <option value="วัด">วัด</option>
+              <option value="โรงเรียน">โรงเรียน</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+          <div class="col col-25">
+            <label class="form-label" for="firstName"><span>ชื่อ<span class="req">***</span></span></label>
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+              </span>
+              <input type="text" id="firstName" name="firstName" class="form-control" placeholder="ต้องกรอก" required>
+            </div>
+          </div>
+          <div class="col col-25">
+            <label class="form-label" for="lastName"><span>นามสกุล<span class="req">***</span></span></label>
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+              </span>
+              <input type="text" id="lastName" name="lastName" class="form-control" placeholder="ต้องกรอก" required>
+            </div>
+          </div>
+          <div class="col col-25">
+            <div class="split-house">
+              <div class="field-house">
+                <label class="form-label" for="houseNo"><span>บ้านเลขที่<span class="req">***</span></span></label>
+                <input type="text" id="houseNo" name="houseNo" class="form-control" placeholder="ต้องกรอก" required>
+              </div>
+              <div class="field-moo">
+                <label class="form-label" for="moo"><span>หมู่ที่<span class="req">***</span></span></label>
+                <input type="text" id="moo" name="moo" class="form-control" placeholder="-" required>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 3 -->
+        <div class="row">
+          <div class="col col-25">
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 110-5 2.5 2.5 0 010 5z"/></svg>
+              </span>
+              <input type="text" id="village" name="village" class="form-control" placeholder="หมู่บ้าน / ตึก / อาคาร">
+            </div>
+          </div>
+          <div class="col col-25">
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M3 21h18v-2H3v2zm2-4h14V3H5v14zm2-2v-2h2v2H7zm0-4V9h2v2H7zm0-4V5h2v2H7zm4 8v-2h2v2h-2zm0-4V9h2v2h-2zm0-4V5h2v2h-2zm4 8v-2h2v2h-2zm0-4V9h2v2h-2zm0-4V5h2v2h-2z"/></svg>
+              </span>
+              <input type="text" id="trok" name="trok" class="form-control" placeholder="ตรอก">
+            </div>
+          </div>
+          <div class="col col-25">
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 4a8 8 0 100 16 8 8 0 000-16zm0 13.2a5.2 5.2 0 110-10.4 5.2 5.2 0 010 10.4z"/></svg>
+              </span>
+              <input type="text" id="soi" name="soi" class="form-control" placeholder="ซอย">
+            </div>
+          </div>
+          <div class="col col-25">
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M18.92 6.01A1.5 1.5 0 0017.5 5h-11c-.66 0-1.22.42-1.42 1.01L3 12v8a1 1 0 001 1h1a1 1 0 001-1v-1h12v1a1 1 0 001 1h1a1 1 0 001-1v-8l-2.08-5.99zM6.5 16a1.5 1.5 0 110-3 1.5 1.5 0 010 3zm11 0a1.5 1.5 0 110-3 1.5 1.5 0 010 3zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+              </span>
+              <input type="text" id="road" name="road" class="form-control" placeholder="ถนน">
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 4 -->
+        <div class="row">
+          <div class="col col-25">
+            <label class="form-label" for="province">
+              <span>จังหวัด<span class="req">***</span></span>
+              <span class="label-hint-red">ใส่จังหวัด</span>
+            </label>
+            <select id="province" name="province" class="form-control is-placeholder" required>
+              <option value="">-- เลือกจังหวัด --</option>
+            </select>
+          </div>
+          <div class="col col-25">
+            <label class="form-label" for="district"><span>อำเภอ/เขต<span class="req">***</span></span></label>
+            <select id="district" name="district" class="form-control is-placeholder" required>
+              <option value="">-- เลือกอำเภอ/เขต --</option>
+            </select>
+          </div>
+          <div class="col col-25">
+            <label class="form-label" for="subDistrict"><span>ตำบล/แขวง<span class="req">***</span></span></label>
+            <select id="subDistrict" name="subDistrict" class="form-control is-placeholder" required>
+              <option value="">-- เลือกตำบล/แขวง --</option>
+            </select>
+          </div>
+          <div class="col col-25">
+            <label class="form-label" for="zipCode"><span>รหัสไปรษณีย์<span class="req">***</span></span></label>
+            <input type="text" id="zipCode" name="zipCode" class="form-control" placeholder="เช่น 10200" maxlength="5" inputmode="numeric" required>
+          </div>
+        </div>
+
+        <!-- Row 5 -->
+        <div class="row">
+          <div class="col col-25">
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M17 1H7a2 2 0 00-2 2v18a2 2 0 002 2h10a2 2 0 002-2V3a2 2 0 00-2-2zm0 18H7V5h10v14z"/></svg>
+              </span>
+              <input type="tel" id="mobile" name="mobile" class="form-control" placeholder="เบอร์มือถือ">
+            </div>
+          </div>
+          <div class="col col-25">
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.02-.24c1.12.37 2.33.57 3.57.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.24.2 2.45.57 3.57a1 1 0 01-.24 1.02l-2.21 2.2z"/></svg>
+              </span>
+              <input type="tel" id="phone" name="phone" class="form-control" placeholder="เบอร์โทรศัพท์">
+            </div>
+          </div>
+          <div class="col col-25">
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+              </span>
+              <input type="email" id="email" name="email" class="form-control" placeholder="email@address.com">
+            </div>
+          </div>
+          <div class="col col-25">
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v12a2 2 0 002 2h4l4 4 4-4h4a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>
+              </span>
+              <input type="text" id="note" name="note" class="form-control" placeholder="หมายเหตุเพิ่มเติม">
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 6 -->
+        <div class="row">
+          <div class="col col-dob">
+            <label class="form-label" for="birthDate">วันเดือนปีเกิด (พ.ศ.)</label>
+            <div class="input-group has-btn">
+              <input type="text" id="birthDate" name="birthDate" class="form-control" value="24/12/2569" placeholder="วว/ดด/ปปปป">
+              <span class="input-group-btn" title="เลือกวันที่">
+                <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>
+                <input type="date" class="hidden-date-picker" data-target="birthDate" data-be="true" aria-label="เลือกวันเดือนปีเกิด">
+              </span>
+            </div>
+          </div>
+          <div class="col col-gender">
+            <label class="form-label" for="gender">เพศ</label>
+            <select id="gender" name="gender" class="form-control">
+              <option value="-" selected>-</option>
+              <option value="ชาย">ชาย</option>
+              <option value="หญิง">หญิง</option>
+              <option value="ไม่ระบุ">ไม่ระบุ</option>
+            </select>
+          </div>
+          <div class="col col-job">
+            <label class="form-label" for="occupation">อาชีพ</label>
+            <select id="occupation" name="occupation" class="form-control">
+              <option value="อื่นๆ" selected>อื่นๆ</option>
+              <option value="พนักงานบริษัทเอกชน">พนักงานบริษัทเอกชน</option>
+              <option value="ข้าราชการ / รัฐวิสาหกิจ">ข้าราชการ / รัฐวิสาหกิจ</option>
+              <option value="ธุรกิจส่วนตัว / ค้าขาย">ธุรกิจส่วนตัว / ค้าขาย</option>
+              <option value="เจ้าของกิจการ">เจ้าของกิจการ</option>
+              <option value="รับจ้างทั่วไป">รับจ้างทั่วไป</option>
+              <option value="เกษตรกร">เกษตรกร</option>
+              <option value="ช่าง / แรงงานฝีมือ">ช่าง / แรงงานฝีมือ</option>
+              <option value="แพทย์ / พยาบาล">แพทย์ / พยาบาล</option>
+              <option value="วิศวกร / สถาปนิก">วิศวกร / สถาปนิก</option>
+              <option value="ครู / อาจารย์">ครู / อาจารย์</option>
+              <option value="ทนายความ / นักกฎหมาย">ทนายความ / นักกฎหมาย</option>
+              <option value="นักเรียน / นักศึกษา">นักเรียน / นักศึกษา</option>
+              <option value="แม่บ้าน / พ่อบ้าน">แม่บ้าน / พ่อบ้าน</option>
+              <option value="เกษียณอายุ">เกษียณอายุ</option>
+            </select>
+          </div>
+          <div class="col col-place">
+            <label class="form-label" for="officeType">สถานที่ประกอบการ</label>
+            <select id="officeType" name="officeType" class="form-control">
+              <option value="สำนักงานใหญ่" selected>สำนักงานใหญ่</option>
+              <option value="สาขา">สาขา</option>
+            </select>
+          </div>
+          <div class="col col-branch">
+            <label class="form-label" for="branch">สาขาที่</label>
+            <input type="text" id="branch" name="branch" class="form-control" placeholder="00001" disabled>
+          </div>
+          <div class="col col-nation">
+            <label class="form-label" for="nationality">สัญชาติ</label>
+            <select id="nationality" name="nationality" class="form-control">
+              <option value="ไทย (Thai)" selected>ไทย (Thai)</option>
+              <option value="ลาว (Laos)">ลาว (Laos)</option>
+              <option value="เมียนมา (Myanmar)">เมียนมา (Myanmar)</option>
+              <option value="กัมพูชา (Cambodia)">กัมพูชา (Cambodia)</option>
+              <option value="จีน (Chinese)">จีน (Chinese)</option>
+              <option value="ญี่ปุ่น (Japanese)">ญี่ปุ่น (Japanese)</option>
+              <option value="เกาหลีใต้ (Korean)">เกาหลีใต้ (Korean)</option>
+              <option value="เวียดนาม (Vietnamese)">เวียดนาม (Vietnamese)</option>
+              <option value="มาเลเซีย (Malaysian)">มาเลเซีย (Malaysian)</option>
+              <option value="สิงคโปร์ (Singaporean)">สิงคโปร์ (Singaporean)</option>
+              <option value="อินเดีย (Indian)">อินเดีย (Indian)</option>
+              <option value="อังกฤษ (British)">อังกฤษ (British)</option>
+              <option value="อเมริกัน (American)">อเมริกัน (American)</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Juristic Person -->
+      <section class="card corp-card" id="corpCard">
+        <div class="section-head">
+          <div class="section-title muted">
+            <span class="section-num corp">2</span>
+            <span>เฉพาะไทยไพบูลย์ที่ต้องกรอก กรณีลูกค้าเป็นนิติบุคคล</span>
+          </div>
+          <span class="corp-status-pill" id="corpStatusPill">ข้ามได้ (บุคคลธรรมดา)</span>
+        </div>
+
+        <div class="row">
+          <div class="col col-33">
+            <label class="form-label" for="directorName">ชื่อกรรมการ บริษัท</label>
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/></svg>
+              </span>
+              <input type="text" id="directorName" name="directorName" class="form-control" placeholder="ชื่อ-นามสกุล กรรมการบริษัท">
+            </div>
+          </div>
+          <div class="col col-33">
+            <label class="form-label" for="directorId">เลขที่ บัตรประชาชน กรรมการ</label>
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm-10 4a2 2 0 110 4 2 2 0 010-4zm4 8H6v-1c0-1.3 2.7-2 4-2s4 .7 4 2v1zm4-2h-3v-1h3v1zm0-3h-3V9h3v2z"/></svg>
+              </span>
+              <input type="text" id="directorId" name="directorId" class="form-control" placeholder="เลขบัตรประชาชน 13 หลัก" maxlength="13">
+            </div>
+          </div>
+          <div class="col col-33">
+            <label class="form-label" for="directorDob">วันเดือนปีเกิด กรรมการ (พ.ศ.)</label>
+            <div class="input-group has-btn">
+              <input type="text" id="directorDob" name="directorDob" class="form-control" placeholder="วว/ดด/ปปปป" readonly>
+              <span class="input-group-btn disabled" title="เลือกวันที่">
+                <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>
+                <input type="date" class="hidden-date-picker" data-target="directorDob" data-be="true" aria-label="เลือกวันเดือนปีเกิดกรรมการ">
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col col-100">
+            <label class="form-label" for="registeredAddress">ที่อยู่ที่จดทะเบียน</label>
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V9h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V9h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10z"/></svg>
+              </span>
+              <input type="text" id="registeredAddress" name="registeredAddress" class="form-control" placeholder="ระบุที่อยู่ตามหนังสือรับรองบริษัท">
+            </div>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col col-100">
+            <label class="form-label" for="currentAddress">ที่อยู่ปัจจุบัน</label>
+            <div class="input-group">
+              <span class="input-group-addon" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+              </span>
+              <input type="text" id="currentAddress" name="currentAddress" class="form-control" placeholder="ระบุที่อยู่ปัจจุบันที่สามารถติดต่อได้">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Vehicle Details -->
+      <section class="card">
+        <div class="section-head">
+          <div class="section-title red">
+            <span class="section-num car">3</span>
+            <span>รายละเอียดรถและระยะเวลาคุ้มครอง</span>
+          </div>
+          <span class="section-note">เลือกรหัสรถเพื่อเติมเบี้ย พ.ร.บ. เบื้องต้นอัตโนมัติได้</span>
+        </div>
+
+        <!-- Vehicle Row 1 -->
+        <div class="row">
+          <div class="col col-20">
+            <label class="form-label" for="carCode"><span>รหัสรถ<span class="req">***</span></span></label>
+            <select id="carCode" name="carCode" class="form-control is-placeholder" required>
+              <option value="">-- เลือกรหัสรถ --</option>
+              <optgroup label="รถยนต์ส่วนบุคคล / บรรทุก">
+                <option value="1.10" data-total="645.21">1.10 รถเก๋ง ไม่เกิน 7 ที่นั่ง</option>
+                <option value="1.20" data-total="1182.35">1.20 รถตู้ เกิน 7-15 ที่นั่ง</option>
+                <option value="1.20B" data-total="2203.13">1.20B รถโดยสาร เกิน 15-20 ที่นั่ง</option>
+                <option value="1.30" data-total="967.28">1.30 รถกระบะ ไม่เกิน 3 ตัน</option>
+                <option value="1.40" data-total="1310.75">1.40 รถบรรทุก เกิน 3-6 ตัน</option>
+                <option value="1.40B" data-total="1408.12">1.40B รถบรรทุก เกิน 6-12 ตัน</option>
+                <option value="1.40C" data-total="1826.49">1.40C รถบรรทุก เกิน 12 ตัน</option>
+              </optgroup>
+              <optgroup label="รถยนต์รับจ้าง">
+                <option value="2.10" data-total="2041.56">2.10 รถแท็กซี่ ไม่เกิน 7 ที่นั่ง</option>
+                <option value="2.20" data-total="2493.10">2.20 รถตู้โดยสารรับจ้าง</option>
+              </optgroup>
+              <optgroup label="รถจักรยานยนต์">
+                <option value="1.30A" data-total="161.57">1.30A ไม่เกิน 75 ซีซี</option>
+                <option value="1.30B" data-total="323.14">1.30B 76-125 ซีซี</option>
+                <option value="1.30C" data-total="430.14">1.30C 126-150 ซีซี</option>
+                <option value="1.30D" data-total="645.21">1.30D เกิน 150 ซีซี</option>
+              </optgroup>
+            </select>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="startDate">วันคุ้มครอง (พ.ศ.)</label>
+            <div class="input-group has-btn">
+              <input type="text" id="startDate" name="startDate" class="form-control" value="24/12/2569">
+              <span class="input-group-btn" title="เลือกวันที่">
+                <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>
+                <input type="date" class="hidden-date-picker" data-target="startDate" data-be="true" aria-label="เลือกวันคุ้มครอง">
+              </span>
+            </div>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="endDate">วันสิ้นสุด (พ.ศ.)</label>
+            <div class="input-group has-btn">
+              <input type="text" id="endDate" name="endDate" class="form-control" value="24/12/2570">
+              <span class="input-group-btn" title="เลือกวันที่">
+                <svg viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V6a2 2 0 00-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>
+                <input type="date" class="hidden-date-picker" data-target="endDate" data-be="true" aria-label="เลือกวันสิ้นสุด">
+              </span>
+            </div>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="contractDate">วันทำสัญญา (ค.ศ.)</label>
+            <input type="text" id="contractDate" name="contractDate" class="form-control" value="24/12/2026">
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="days">จำนวนวัน</label>
+            <input type="text" id="days" name="days" class="form-control" value="365" readonly>
+          </div>
+        </div>
+
+        <!-- Vehicle Row 2 -->
+        <div class="row">
+          <div class="col col-20">
+            <label class="form-label" for="carBrand"><span>ชื่อรถ (ยี่ห้อ)<span class="req">*</span></span></label>
+            <select id="carBrand" name="carBrand" class="form-control is-placeholder" required>
+              <option value="">-- เลือกยี่ห้อรถ --</option>
+            </select>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="carModel"><span>รุ่นรถ<span class="req">***</span></span></label>
+            <select id="carModel" name="carModel" class="form-control is-placeholder" required>
+              <option value="">-- เลือกรุ่นรถ --</option>
+            </select>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="carYear"><span>ปีรถ (ค.ศ.)<span class="req">*</span></span></label>
+            <select id="carYear" name="carYear" class="form-control is-placeholder" required>
+              <option value="">-- เลือกปีรถ --</option>
+            </select>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="carColor"><span>สีรถ<span class="req">***</span></span></label>
+            <select id="carColor" name="carColor" class="form-control is-placeholder" required>
+              <option value="">-- เลือกสีรถ --</option>
+              <option value="ขาว">ขาว</option>
+              <option value="ขาวมุก">ขาวมุก</option>
+              <option value="ดำ">ดำ</option>
+              <option value="เทา">เทา</option>
+              <option value="เทาเข้ม">เทาเข้ม</option>
+              <option value="เงิน / บรอนซ์เงิน">เงิน / บรอนซ์เงิน</option>
+              <option value="แดง">แดง</option>
+              <option value="แดงเลือดหมู">แดงเลือดหมู</option>
+              <option value="น้ำเงิน">น้ำเงิน</option>
+              <option value="ฟ้า">ฟ้า</option>
+              <option value="เขียว">เขียว</option>
+              <option value="เหลือง">เหลือง</option>
+              <option value="ส้ม">ส้ม</option>
+              <option value="น้ำตาล">น้ำตาล</option>
+              <option value="ทอง / บรอนซ์ทอง">ทอง / บรอนซ์ทอง</option>
+              <option value="ม่วง">ม่วง</option>
+              <option value="ชมพู">ชมพู</option>
+              <option value="ทูโทน (2 สี)">ทูโทน (2 สี)</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="carCountry">ประเทศรถ</label>
+            <select id="carCountry" name="carCountry" class="form-control">
+              <option value="ไทย" selected>ไทย</option>
+              <option value="ญี่ปุ่น">ญี่ปุ่น</option>
+              <option value="จีน">จีน</option>
+              <option value="เยอรมนี">เยอรมนี</option>
+              <option value="สหรัฐอเมริกา">สหรัฐอเมริกา</option>
+              <option value="เกาหลีใต้">เกาหลีใต้</option>
+              <option value="อังกฤษ">อังกฤษ</option>
+              <option value="ฝรั่งเศส">ฝรั่งเศส</option>
+              <option value="อิตาลี">อิตาลี</option>
+              <option value="สวีเดน">สวีเดน</option>
+              <option value="มาเลเซีย">มาเลเซีย</option>
+              <option value="ยุโรปอื่นๆ">ยุโรปอื่นๆ</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Vehicle Row 3 -->
+        <div class="row">
+          <div class="col col-20">
+            <label class="form-label" for="plateType">ชนิดป้าย</label>
+            <select id="plateType" name="plateType" class="form-control">
+              <option value="รถในประเทศ มีทะเบียน" selected>รถในประเทศ มีทะเบียน (ป้ายขาว)</option>
+              <option value="ป้ายแดง">ป้ายแดง</option>
+              <option value="รถรับจ้าง (ป้ายเหลือง)">รถรับจ้าง (ป้ายเหลือง)</option>
+              <option value="รถบริการ (ป้ายเขียว)">รถบริการ (ป้ายเขียว)</option>
+              <option value="รถส่วนราชการ">รถส่วนราชการ</option>
+              <option value="รถการทูต">รถการทูต</option>
+              <option value="รถต่างประเทศ">รถต่างประเทศ</option>
+              <option value="ไม่มีทะเบียน">ไม่มีทะเบียน</option>
+            </select>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="carType">ประเภทการใช้รถ</label>
+            <select id="carType" name="carType" class="form-control">
+              <option value="ปกติ" selected>ปกติ / ส่วนบุคคล</option>
+              <option value="รับจ้าง">รับจ้าง</option>
+              <option value="ให้เช่า">ให้เช่า</option>
+              <option value="สาธารณะ">สาธารณะ</option>
+              <option value="เพื่อการพาณิชย์">เพื่อการพาณิชย์</option>
+              <option value="ทดลองขับ">ทดลองขับ</option>
+            </select>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="plate1"><span>ทบ. 1 (หมวดอักษร)<span class="req">***</span></span></label>
+            <input type="text" id="plate1" name="plate1" class="form-control" placeholder="เช่น กข / 1กก" required>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="plate2"><span>ทบ. 2 (เลขทะเบียน)<span class="req">***</span></span></label>
+            <input type="text" id="plate2" name="plate2" class="form-control" placeholder="เช่น 1234" required>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="plateProvince"><span>ทบ.จังหวัด<span class="req">***</span></span></label>
+            <select id="plateProvince" name="plateProvince" class="form-control is-placeholder" required>
+              <option value="">-- เลือกจังหวัด --</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Vehicle Row 4 -->
+        <div class="row">
+          <div class="col col-20">
+            <label class="form-label" for="chassisNo"><span>เลขตัวถัง<span class="req">***</span></span></label>
+            <input type="text" id="chassisNo" name="chassisNo" class="form-control" placeholder="ต้องกรอก" required>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="engineNo">เลขเครื่อง</label>
+            <input type="text" id="engineNo" name="engineNo" class="form-control" placeholder="ระบุถ้ามี">
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="cc"><span>ซีซี / แรงม้า<span class="req">***</span></span></label>
+            <input type="text" id="cc" name="cc" class="form-control" list="ccSuggestions" placeholder="เลือกหรือพิมพ์" required>
+            <datalist id="ccSuggestions">
+              <option value="110">
+              <option value="125">
+              <option value="150">
+              <option value="160">
+              <option value="1200">
+              <option value="1500">
+              <option value="1800">
+              <option value="2000">
+              <option value="2400">
+              <option value="2500">
+              <option value="2800">
+              <option value="3000">
+              <option value="ไฟฟ้า (EV)">
+            </datalist>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="seats"><span>ที่นั่ง<span class="req">***</span></span></label>
+            <select id="seats" name="seats" class="form-control is-placeholder" required>
+              <option value="">-- เลือกที่นั่ง --</option>
+              <option value="2">2 ที่นั่ง</option>
+              <option value="4">4 ที่นั่ง</option>
+              <option value="5">5 ที่นั่ง</option>
+              <option value="7">7 ที่นั่ง</option>
+              <option value="9">9 ที่นั่ง</option>
+              <option value="11">11 ที่นั่ง</option>
+              <option value="12">12 ที่นั่ง</option>
+              <option value="15">15 ที่นั่ง</option>
+              <option value="20">20 ที่นั่ง</option>
+              <option value="30">30 ที่นั่ง</option>
+              <option value="40">40 ที่นั่ง</option>
+              <option value="อื่นๆ">อื่นๆ</option>
+            </select>
+          </div>
+          <div class="col col-20">
+            <label class="form-label" for="weight"><span>น้ำหนักรวม (กก.)<span class="req">***</span></span></label>
+            <input type="text" id="weight" name="weight" class="form-control" list="weightSuggestions" placeholder="เช่น 1500" required>
+            <datalist id="weightSuggestions">
+              <option value="150">
+              <option value="1200">
+              <option value="1500">
+              <option value="1800">
+              <option value="2200">
+              <option value="2800">
+              <option value="3000">
+            </datalist>
+          </div>
+        </div>
+
+        <!-- Money Box -->
+        <div class="money-box">
+          <div class="money-box-header">
+            <div class="money-box-title">รายละเอียดเบี้ยประกันภัย (บาท)</div>
+            <label class="auto-calc-toggle">
+              <input type="checkbox" id="autoCalc" checked>
+              คำนวณอากร/ภาษี 7%/รวมเงิน อัตโนมัติจากเบี้ยสุทธิ
+            </label>
+          </div>
+          <div class="row">
+            <div class="col col-25">
+              <label class="form-label" for="amount1">เบี้ยสุทธิ</label>
+              <div class="input-group">
+                <span class="input-group-addon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M2 6h20v12H2V6zm2 2v8h16V8H4zm8 1a3 3 0 110 6 3 3 0 010-6zm-6 1a1 1 0 110 2 1 1 0 010-2zm12 0a1 1 0 110 2 1 1 0 010-2z"/></svg>
+                </span>
+                <input type="text" id="amount1" name="amount1" class="form-control money-input" value="0.00" inputmode="decimal">
+              </div>
+            </div>
+            <div class="col col-25">
+              <label class="form-label" for="amount2">อากรแสตมป์</label>
+              <div class="input-group">
+                <span class="input-group-addon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M2 6h20v12H2V6zm2 2v8h16V8H4zm8 1a3 3 0 110 6 3 3 0 010-6zm-6 1a1 1 0 110 2 1 1 0 010-2zm12 0a1 1 0 110 2 1 1 0 010-2z"/></svg>
+                </span>
+                <input type="text" id="amount2" name="amount2" class="form-control money-input" value="0.00" inputmode="decimal">
+              </div>
+            </div>
+            <div class="col col-25">
+              <label class="form-label" for="amount3">ภาษีมูลค่าเพิ่ม (7%)</label>
+              <div class="input-group">
+                <span class="input-group-addon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M2 6h20v12H2V6zm2 2v8h16V8H4zm8 1a3 3 0 110 6 3 3 0 010-6zm-6 1a1 1 0 110 2 1 1 0 010-2zm12 0a1 1 0 110 2 1 1 0 010-2z"/></svg>
+                </span>
+                <input type="text" id="amount3" name="amount3" class="form-control money-input" value="0.00" inputmode="decimal">
+              </div>
+            </div>
+            <div class="col col-25">
+              <label class="form-label" for="amount4">เบี้ยรวมทั้งหมด</label>
+              <div class="input-group">
+                <span class="input-group-addon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M2 6h20v12H2V6zm2 2v8h16V8H4zm8 1a3 3 0 110 6 3 3 0 010-6zm-6 1a1 1 0 110 2 1 1 0 010-2zm12 0a1 1 0 110 2 1 1 0 010-2z"/></svg>
+                </span>
+                <input type="text" id="amount4" name="amount4" class="form-control money-input total-field" value="0.00" inputmode="decimal">
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Buttons -->
+      <div class="action-bar">
+        <div class="action-left">
+          <button type="submit" class="btn btn-save">
+            <svg viewBox="0 0 24 24"><path d="M17 3H5a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2V7l-4-4zm-5 16a3 3 0 110-6 3 3 0 010 6zm3-10H5V5h10v4z"/></svg>
+            บันทึก
+          </button>
+          <button type="button" id="btnBack" class="btn btn-back">
+            <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.95 7.95 0 0012 4a8 8 0 108 8h-2a6 6 0 11-1.76-4.24L13 11h7V4l-2.35 2.35z"/></svg>
+            กลับ / ล้างฟอร์ม
+          </button>
+        </div>
+        <div class="action-right">
+          <span style="font-size: 12px; color: #64748b;">กด “บันทึก” เพื่อเก็บข้อมูลลงรายการด้านล่าง</span>
+        </div>
+      </div>
+
+    </form>
+
+    <!-- Saved Records Card -->
+    <section class="card">
+      <div class="saved-header">
+        <h3>
+          รายการที่บันทึกไว้
+          <span class="count-pill"><span id="savedCount">0</span> รายการ</span>
+        </h3>
+        <div class="saved-tools">
+          <input type="text" id="searchInput" class="search-box" placeholder="ค้นหาชื่อ / เลขบัตร / ทะเบียน...">
+          <button type="button" id="btnExportCsv" class="btn btn-secondary">ส่งออก CSV (Excel)</button>
+          <button type="button" id="btnClearAll" class="btn btn-secondary">ล้างทั้งหมด</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>เลขที่กรมธรรม์</th>
+              <th>เวลาบันทึก</th>
+              <th>ชื่อ-นามสกุล</th>
+              <th>เลขที่เอกสาร</th>
+              <th>ทะเบียนรถ</th>
+              <th>ยี่ห้อ / รุ่น / ปี</th>
+              <th>วันคุ้มครอง - สิ้นสุด</th>
+              <th class="text-right">เบี้ยรวม (บาท)</th>
+              <th>จัดการ</th>
+            </tr>
+          </thead>
+          <tbody id="savedTableBody">
+            <tr>
+              <td colspan="10" class="empty-state">ยังไม่มีข้อมูลที่บันทึก</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'tro_insurance_form_records_v2';
+
+      const PROVINCES = [
+        'กรุงเทพมหานคร', 'กระบี่', 'กาญจนบุรี', 'กาฬสินธุ์', 'กำแพงเพชร', 'ขอนแก่น',
+        'จันทบุรี', 'ฉะเชิงเทรา', 'ชลบุรี', 'ชัยนาท', 'ชัยภูมิ', 'ชุมพร', 'เชียงราย',
+        'เชียงใหม่', 'ตรัง', 'ตราด', 'ตาก', 'นครนายก', 'นครปฐม', 'นครพนม', 'นครราชสีมา',
+        'นครศรีธรรมราช', 'นครสวรรค์', 'นนทบุรี', 'นราธิวาส', 'น่าน', 'บึงกาฬ', 'บุรีรัมย์',
+        'ปทุมธานี', 'ประจวบคีรีขันธ์', 'ปราจีนบุรี', 'ปัตตานี', 'พระนครศรีอยุธยา', 'พะเยา',
+        'พังงา', 'พัทลุง', 'พิจิตร', 'พิษณุโลก', 'เพชรบุรี', 'เพชรบูรณ์', 'แพร่', 'ภูเก็ต',
+        'มหาสารคาม', 'มุกดาหาร', 'แม่ฮ่องสอน', 'ยโสธร', 'ยะลา', 'ร้อยเอ็ด', 'ระนอง',
+        'ระยอง', 'ราชบุรี', 'ลพบุรี', 'ลำปาง', 'ลำพูน', 'เลย', 'ศรีสะเกษ', 'สกลนคร',
+        'สงขลา', 'สตูล', 'สมุทรปราการ', 'สมุทรสงคราม', 'สมุทรสาคร', 'สระแก้ว', 'สระบุรี',
+        'สิงห์บุรี', 'สุโขทัย', 'สุพรรณบุรี', 'สุราษฎร์ธานี', 'สุรินทร์', 'หนองคาย',
+        'หนองบัวลำภู', 'อ่างทอง', 'อำนาจเจริญ', 'อุดรธานี', 'อุตรดิตถ์', 'อุทัยธานี', 'อุบลราชธานี'
+      ];
+
+      const DISTRICTS_BY_PROVINCE = {
+        'กรุงเทพมหานคร': ['เขตพระนคร', 'เขตดุสิต', 'เขตบางรัก', 'เขตบางเขน', 'เขตบางกะปิ', 'เขตปทุมวัน', 'เขตจตุจักร', 'เขตลาดพร้าว', 'เขตวัฒนา', 'เขตบางนา', 'เขตมีนบุรี', 'เขตห้วยขวาง', 'เขตสายไหม', 'เขตดอนเมือง', 'เขตบางแค', 'เขตหนองแขม'],
+        'เชียงใหม่': ['เมืองเชียงใหม่', 'สันทราย', 'แม่ริม', 'หางดง', 'สารภี', 'สันกำแพง', 'ดอยสะเก็ด', 'จอมทอง', 'ฝาง'],
+        'ชลบุรี': ['เมืองชลบุรี', 'บางละมุง', 'ศรีราชา', 'สัตหีบ', 'พานทอง', 'บ้านบึง', 'พนัสนิคม'],
+        'นนทบุรี': ['เมืองนนทบุรี', 'บางกรวย', 'บางใหญ่', 'บางบัวทอง', 'ปากเกร็ด', 'ไทรน้อย'],
+        'ปทุมธานี': ['เมืองปทุมธานี', 'คลองหลวง', 'ธัญบุรี', 'หนองเสือ', 'ลาดหลุมแก้ว', 'ลำลูกกา', 'สามโคก'],
+        'สมุทรปราการ': ['เมืองสมุทรปราการ', 'บางบ่อ', 'บางพลี', 'พระประแดง', 'พระสมุทรเจดีย์', 'บางเสาธง'],
+        'ขอนแก่น': ['เมืองขอนแก่น', 'บ้านไผ่', 'ชุมแพ', 'น้ำพอง', 'กระนวน', 'พล'],
+        'นครราชสีมา': ['เมืองนครราชสีมา', 'ปากช่อง', 'สีคิ้ว', 'โชคชัย', 'พิมาย', 'สูงเนิน'],
+        'ภูเก็ต': ['เมืองภูเก็ต', 'กะทู้', 'ถลาง'],
+        'สงขลา': ['เมืองสงขลา', 'หาดใหญ่', 'สะเดา', 'รัตภูมิ', 'สิงหนคร'],
+        'สุราษฎร์ธานี': ['เมืองสุราษฎร์ธานี', 'เกาะสมุย', 'พุนพิน', 'กาญจนดิษฐ์'],
+        'อุบลราชธานี': ['เมืองอุบลราชธานี', 'วารินชำราบ', 'เดชอุดม', 'พิบูลมังสาหาร'],
+        'อุดรธานี': ['เมืองอุดรธานี', 'กุมภวาปี', 'หนองหาน', 'บ้านผือ']
+      };
+
+      const CAR_MODELS = {
+        'TOYOTA': ['Yaris', 'Yaris Ativ', 'Vios', 'Corolla Altis', 'Corolla Cross', 'Camry', 'Hilux Revo', 'Hilux Champ', 'Fortuner', 'Veloz', 'Innova Zenix', 'Commuter'],
+        'HONDA': ['City', 'City Hatchback', 'Civic', 'Accord', 'HR-V', 'CR-V', 'WR-V', 'Jazz', 'Wave 110i', 'Wave 125i', 'Scoopy', 'Click 160', 'PCX 160', 'ADV 160', 'Forza 350'],
+        'ISUZU': ['D-Max Spark', 'D-Max Spacecab', 'D-Max Cab4', 'D-Max V-Cross', 'MU-X'],
+        'MAZDA': ['Mazda 2', 'Mazda 3', 'CX-3', 'CX-30', 'CX-5', 'CX-8', 'BT-50'],
+        'MITSUBISHI': ['Attrage', 'Mirage', 'Xpander', 'Xpander Cross', 'Triton', 'Pajero Sport'],
+        'NISSAN': ['Almera', 'Kicks e-POWER', 'Navara', 'Terra', 'Note'],
+        'FORD': ['Ranger', 'Ranger Raptor', 'Everest'],
+        'SUZUKI': ['Swift', 'Celerio', 'Ciaz', 'Ertiga', 'XL7', 'Carry'],
+        'MG': ['MG3', 'MG4 Electric', 'MG5', 'ZS', 'VS HEV', 'HS', 'Extender', 'Maxus 9'],
+        'BYD': ['Dolphin', 'Atto 3', 'Seal', 'Sealion 6'],
+        'GWM (Haval/Ora)': ['Ora Good Cat', 'Ora 07', 'Haval H6', 'Haval Jolion', 'Tank 300'],
+        'TESLA': ['Model 3', 'Model Y'],
+        'HYUNDAI': ['Stargazer', 'Creta', 'Staria', 'Ioniq 5'],
+        'KIA': ['Carnival', 'EV5', 'EV9'],
+        'MERCEDES-BENZ': ['A-Class', 'C-Class', 'E-Class', 'GLA', 'GLC', 'GLE'],
+        'BMW': ['Series 3', 'Series 5', 'X1', 'X3', 'X5', 'iX3'],
+        'VOLVO': ['XC40', 'XC60', 'XC90', 'EX30'],
+        'YAMAHA': ['Finn', 'Grand Filano', 'GT125', 'Aerox', 'NMAX', 'XMAX', 'MT-15', 'R15'],
+        'KAWASAKI': ['Ninja 400', 'Z400', 'KLX 230', 'Versys 650'],
+        'VESPA': ['Sprint 125/150', 'Primavera', 'GTS 300'],
+        'GPX': ['Drone', 'Rock', 'Legend', 'Tuscany'],
+        'อื่นๆ': ['อื่นๆ']
+      };
+
+      const form = document.getElementById('insuranceForm');
+      const statusBanner = document.getElementById('statusBanner');
+      const modeBadge = document.getElementById('modeBadge');
+      const headerCount = document.getElementById('headerCount');
+      const provinceSel = document.getElementById('province');
+      const plateProvinceSel = document.getElementById('plateProvince');
+      const districtSel = document.getElementById('district');
+      const subDistrictSel = document.getElementById('subDistrict');
+      const carCodeSel = document.getElementById('carCode');
+      const carBrandSel = document.getElementById('carBrand');
+      const carModelSel = document.getElementById('carModel');
+      const carYearSel = document.getElementById('carYear');
+      const officeTypeSel = document.getElementById('officeType');
+      const branchInput = document.getElementById('branch');
+      const customerTypeSel = document.getElementById('customerType');
+      const corpCard = document.getElementById('corpCard');
+      const corpStatusPill = document.getElementById('corpStatusPill');
+      const directorDobInput = document.getElementById('directorDob');
+      const startDateInput = document.getElementById('startDate');
+      const endDateInput = document.getElementById('endDate');
+      const daysInput = document.getElementById('days');
+      const amount1 = document.getElementById('amount1');
+      const amount2 = document.getElementById('amount2');
+      const amount3 = document.getElementById('amount3');
+      const amount4 = document.getElementById('amount4');
+      const autoCalcChk = document.getElementById('autoCalc');
+      const searchInput = document.getElementById('searchInput');
+      const savedTableBody = document.getElementById('savedTableBody');
+      const savedCountEl = document.getElementById('savedCount');
+
+      let editingId = null;
+
+      function updateSelectPlaceholderStyle(sel) {
+        sel.classList.toggle('is-placeholder', !sel.value);
+      }
+
+      // Populate provinces
+      PROVINCES.forEach(p => {
+        provinceSel.add(new Option(p, p));
+        plateProvinceSel.add(new Option(p, p));
+      });
+
+      // Populate car brands
+      Object.keys(CAR_MODELS).forEach(brand => {
+        carBrandSel.add(new Option(brand, brand));
+      });
+
+      // Populate car years (current year down to 1980)
+      const currentYear = new Date().getFullYear();
+      for (let y = currentYear + 1; y >= 1980; y--) {
+        carYearSel.add(new Option(`${y} (พ.ศ. ${y + 543})`, String(y)));
+      }
+
+      document.querySelectorAll('select.form-control').forEach(sel => {
+        updateSelectPlaceholderStyle(sel);
+        sel.addEventListener('change', () => updateSelectPlaceholderStyle(sel));
+      });
+
+      // Province -> District cascade
+      provinceSel.addEventListener('change', () => {
+        districtSel.innerHTML = '<option value="">-- เลือกอำเภอ/เขต --</option>';
+        subDistrictSel.innerHTML = '<option value="">-- เลือกตำบล/แขวง --</option>';
+        if (provinceSel.value) {
+          const list = DISTRICTS_BY_PROVINCE[provinceSel.value] || [`เมือง${provinceSel.value}`, 'อำเภออื่นๆ'];
+          list.forEach(d => districtSel.add(new Option(d, d)));
+        }
+        updateSelectPlaceholderStyle(districtSel);
+        updateSelectPlaceholderStyle(subDistrictSel);
+      });
+
+      districtSel.addEventListener('change', () => {
+        subDistrictSel.innerHTML = '<option value="">-- เลือกตำบล/แขวง --</option>';
+        if (districtSel.value) {
+          ['ตำบล/แขวงในเขต', 'ตำบล/แขวงรอบนอก', 'อื่นๆ'].forEach(sd => subDistrictSel.add(new Option(sd, sd)));
+        }
+        updateSelectPlaceholderStyle(subDistrictSel);
+      });
+
+      // Car brand -> model cascade
+      carBrandSel.addEventListener('change', () => {
+        carModelSel.innerHTML = '<option value="">-- เลือกรุ่นรถ --</option>';
+        const models = CAR_MODELS[carBrandSel.value] || [];
+        models.forEach(m => carModelSel.add(new Option(m, m)));
+        if (carBrandSel.value && !models.includes('อื่นๆ')) {
+          carModelSel.add(new Option('รุ่นอื่นๆ', 'รุ่นอื่นๆ'));
+        }
+        updateSelectPlaceholderStyle(carModelSel);
+      });
+
+      // Office type toggles branch input
+      officeTypeSel.addEventListener('change', () => {
+        const isBranch = officeTypeSel.value === 'สาขา';
+        branchInput.disabled = !isBranch;
+        if (!isBranch) branchInput.value = '';
+      });
+
+      // Customer type toggles corporate highlight & director DOB
+      customerTypeSel.addEventListener('change', () => {
+        const isCorp = customerTypeSel.value === 'นิติบุคคล';
+        corpCard.classList.toggle('is-active', isCorp);
+        corpStatusPill.textContent = isCorp ? 'กรุณากรอกข้อมูลนิติบุคคล' : 'ข้ามได้ (บุคคลธรรมดา)';
+        directorDobInput.readOnly = !isCorp;
+        const btn = directorDobInput.parentElement.querySelector('.input-group-btn');
+        if (btn) btn.classList.toggle('disabled', !isCorp);
+      });
+
+      // Car code auto-fill suggested compulsory insurance total
+      carCodeSel.addEventListener('change', () => {
+        const opt = carCodeSel.selectedOptions[0];
+        if (!opt || !opt.dataset.total || !autoCalcChk.checked) return;
+        const total = parseFloat(opt.dataset.total);
+        // Back-calculate net premium & VAT & stamp (stamp = ceil(net * 0.004))
+        const net = +(total / 1.074).toFixed(2);
+        const stamp = Math.ceil(net * 0.004);
+        const vat = +((net + stamp) * 0.07).toFixed(2);
+        const calcTotal = +(net + stamp + vat).toFixed(2);
+        amount1.value = net.toFixed(2);
+        amount2.value = stamp.toFixed(2);
+        amount3.value = vat.toFixed(2);
+        amount4.value = calcTotal.toFixed(2);
+      });
+
+      // Auto-calculate amounts when net premium changes
+      function parseMoney(val) {
+        const n = parseFloat(String(val || '').replace(/,/g, ''));
+        return isNaN(n) ? 0 : n;
+      }
+
+      amount1.addEventListener('input', () => {
+        if (!autoCalcChk.checked) return;
+        const net = parseMoney(amount1.value);
+        const stamp = net > 0 ? Math.ceil(net * 0.004) : 0;
+        const vat = +((net + stamp) * 0.07).toFixed(2);
+        const total = +(net + stamp + vat).toFixed(2);
+        amount2.value = stamp.toFixed(2);
+        amount3.value = vat.toFixed(2);
+        amount4.value = total.toFixed(2);
+      });
+
+      document.querySelectorAll('.money-input').forEach(inp => {
+        inp.addEventListener('blur', () => {
+          inp.value = parseMoney(inp.value).toFixed(2);
+        });
+      });
+
+      // Thai date parsing & day calculation
+      function parseThaiDate(str) {
+        const m = String(str || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+        if (!m) return null;
+        const day = parseInt(m[1], 10);
+        const month = parseInt(m[2], 10) - 1;
+        let year = parseInt(m[3], 10);
+        if (year > 2400) year -= 543;
+        const d = new Date(year, month, day);
+        return isNaN(d.getTime()) ? null : d;
+      }
+
+      function formatDateInput(isoStr, isBE) {
+        if (!isoStr) return '';
+        const [y, m, d] = isoStr.split('-').map(Number);
+        return `${String(d).padStart(2, '0')}/${String(m).padStart(2, '0')}/${isBE ? y + 543 : y}`;
+      }
+
+      function recalcDays() {
+        const d1 = parseThaiDate(startDateInput.value);
+        const d2 = parseThaiDate(endDateInput.value);
+        if (d1 && d2) {
+          const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+          daysInput.value = diff >= 0 ? diff : 0;
+        }
+      }
+
+      startDateInput.addEventListener('change', recalcDays);
+      endDateInput.addEventListener('change', recalcDays);
+
+      document.querySelectorAll('.hidden-date-picker').forEach(picker => {
+        picker.addEventListener('change', () => {
+          const target = document.getElementById(picker.dataset.target);
+          if (!target || !picker.value) return;
+          target.value = formatDateInput(picker.value, picker.dataset.be === 'true');
+          if (target === startDateInput || target === endDateInput) recalcDays();
+        });
+      });
+
+      function generatePolicyNo() {
+        const now = new Date();
+        const be = String(now.getFullYear() + 543).slice(-2);
+        const mm = String(now.getMonth() + 1).padStart(2, '0');
+        const dd = String(now.getDate()).padStart(2, '0');
+        const rand = String(Math.floor(1000 + Math.random() * 9000));
+        return `PRB-${be}${mm}${dd}-${rand}`;
+      }
+
+      function showStatus(message, type) {
+        statusBanner.textContent = message;
+        statusBanner.className = `status-banner ${type}`;
+      }
+
+      function clearInvalid() {
+        form.querySelectorAll('.is-invalid').forEach(el => el.classList.remove('is-invalid'));
+      }
+
+      function loadRecords() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+        } catch {
+          return [];
+        }
+      }
+
+      function saveRecords(records) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      }
+
+      function getFormData() {
+        const data = {};
+        form.querySelectorAll('input[name], select[name]').forEach(el => {
+          data[el.name] = el.value.trim();
+        });
+        return data;
+      }
+
+      function setFormData(data) {
+        if (!data) return;
+        if (data.province) {
+          provinceSel.value = data.province;
+          provinceSel.dispatchEvent(new Event('change'));
+        }
+        if (data.district) {
+          if (![...districtSel.options].some(o => o.value === data.district)) {
+            districtSel.add(new Option(data.district, data.district));
+          }
+          districtSel.value = data.district;
+          districtSel.dispatchEvent(new Event('change'));
+        }
+        if (data.subDistrict) {
+          if (![...subDistrictSel.options].some(o => o.value === data.subDistrict)) {
+            subDistrictSel.add(new Option(data.subDistrict, data.subDistrict));
+          }
+          subDistrictSel.value = data.subDistrict;
+        }
+        if (data.carBrand) {
+          carBrandSel.value = data.carBrand;
+          carBrandSel.dispatchEvent(new Event('change'));
+        }
+        if (data.carModel) {
+          if (![...carModelSel.options].some(o => o.value === data.carModel)) {
+            carModelSel.add(new Option(data.carModel, data.carModel));
+          }
+          carModelSel.value = data.carModel;
+        }
+
+        Object.entries(data).forEach(([key, val]) => {
+          const el = form.querySelector(`[name="${key}"]`);
+          if (el && !['province', 'district', 'subDistrict', 'carBrand', 'carModel'].includes(key)) {
+            el.value = val;
+          }
+        });
+
+        officeTypeSel.dispatchEvent(new Event('change'));
+        customerTypeSel.dispatchEvent(new Event('change'));
+        document.querySelectorAll('select.form-control').forEach(updateSelectPlaceholderStyle);
+        recalcDays();
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function renderSavedTable() {
+        const allRecords = loadRecords();
+        const q = searchInput.value.trim().toLowerCase();
+        const records = q
+          ? allRecords.filter(r => {
+              const d = r.data;
+              const hay = `${d.policyNo} ${d.firstName} ${d.lastName} ${d.idNumber} ${d.plate1} ${d.plate2} ${d.plateProvince} ${d.carBrand} ${d.carModel}`.toLowerCase();
+              return hay.includes(q);
+            })
+          : allRecords;
+
+        savedCountEl.textContent = allRecords.length;
+        headerCount.textContent = allRecords.length;
+
+        if (!records.length) {
+          savedTableBody.innerHTML = `<tr><td colspan="10" class="empty-state">${q ? 'ไม่พบรายการที่ตรงกับคำค้นหา' : 'ยังไม่มีข้อมูลที่บันทึก'}</td></tr>`;
+          return;
+        }
+
+        savedTableBody.innerHTML = records.map((rec, idx) => {
+          const d = rec.data;
+          const fullName = `${d.prefix || ''} ${d.firstName || ''} ${d.lastName || ''}`.trim();
+          const plate = `${d.plate1 || ''} ${d.plate2 || ''} ${d.plateProvince || ''}`.trim();
+          const car = `${d.carBrand || ''} ${d.carModel || ''} ${d.carYear ? '(' + d.carYear + ')' : ''}`.trim();
+          const total = d.amount4 && d.amount4 !== '0.00' ? d.amount4 : (d.amount1 || '0.00');
+          return `
+            <tr>
+              <td>${idx + 1}</td>
+              <td>${escapeHtml(d.policyNo || '-')}</td>
+              <td>${escapeHtml(rec.savedAt)}</td>
+              <td>${escapeHtml(fullName || '-')}</td>
+              <td>${escapeHtml(d.idNumber || '-')}</td>
+              <td><span class="plate-chip">${escapeHtml(plate || '-')}</span></td>
+              <td>${escapeHtml(car || '-')}</td>
+              <td>${escapeHtml(d.startDate || '')} - ${escapeHtml(d.endDate || '')}</td>
+              <td class="text-right"><strong>${escapeHtml(total)}</strong></td>
+              <td>
+                <button type="button" class="btn-edit-sm" data-action="edit" data-id="${escapeHtml(rec.id)}">แก้ไข</button>
+                <button type="button" class="btn-danger-sm" data-action="delete" data-id="${escapeHtml(rec.id)}">ลบ</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      searchInput.addEventListener('input', renderSavedTable);
+
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        clearInvalid();
+
+        const requiredEls = form.querySelectorAll('[required]');
+        const missing = [];
+        requiredEls.forEach(el => {
+          if (!el.value.trim()) {
+            el.classList.add('is-invalid');
+            const label = form.querySelector(`label[for="${el.id}"]`);
+            missing.push(label ? label.textContent.replace('ใส่จังหวัด', '').replace(/\*/g, '').trim() : el.name);
+          }
+        });
+
+        if (missing.length > 0) {
+          showStatus(`กรุณากรอกข้อมูลที่จำเป็นให้ครบถ้วน: ${missing.join(', ')}`, 'error');
+          const firstInvalid = form.querySelector('.is-invalid');
+          if (firstInvalid) firstInvalid.focus();
+          return;
+        }
+
+        const data = getFormData();
+        if (!data.policyNo) {
+          data.policyNo = generatePolicyNo();
+          document.getElementById('policyNo').value = data.policyNo;
+        }
+
+        const records = loadRecords();
+        const nowStr = new Date().toLocaleString('th-TH');
+
+        if (editingId) {
+          const idx = records.findIndex(r => r.id === editingId);
+          if (idx !== -1) records[idx] = { id: editingId, savedAt: nowStr, data };
+          editingId = null;
+          modeBadge.textContent = 'โหมด: เพิ่มรายการใหม่';
+          showStatus(`อัปเดตข้อมูลเลขที่ ${data.policyNo} เรียบร้อยแล้ว`, 'success');
+        } else {
+          records.unshift({ id: 'rec_' + Date.now(), savedAt: nowStr, data });
+          showStatus(`บันทึกข้อมูลเลขที่ ${data.policyNo} เรียบร้อยแล้ว`, 'success');
+        }
+
+        saveRecords(records);
+        renderSavedTable();
+      });
+
+      form.addEventListener('input', (e) => {
+        if (e.target.classList.contains('is-invalid') && e.target.value.trim()) {
+          e.target.classList.remove('is-invalid');
+        }
+      });
+
+      document.getElementById('btnBack').addEventListener('click', () => {
+        clearInvalid();
+        editingId = null;
+        modeBadge.textContent = 'โหมด: เพิ่มรายการใหม่';
+        form.reset();
+        document.getElementById('policyNo').value = '';
+        document.getElementById('birthDate').value = '24/12/2569';
+        startDateInput.value = '24/12/2569';
+        endDateInput.value = '24/12/2570';
+        document.getElementById('contractDate').value = '24/12/2026';
+        daysInput.value = '365';
+        branchInput.disabled = true;
+        customerTypeSel.dispatchEvent(new Event('change'));
+        districtSel.innerHTML = '<option value="">-- เลือกอำเภอ/เขต --</option>';
+        subDistrictSel.innerHTML = '<option value="">-- เลือกตำบล/แขวง --</option>';
+        carModelSel.innerHTML = '<option value="">-- เลือกรุ่นรถ --</option>';
+        document.querySelectorAll('select.form-control').forEach(updateSelectPlaceholderStyle);
+        statusBanner.className = 'status-banner';
+        statusBanner.textContent = '';
+      });
+
+      savedTableBody.addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const records = loadRecords();
+
+        if (btn.dataset.action === 'edit') {
+          const rec = records.find(r => r.id === id);
+          if (rec) {
+            editingId = rec.id;
+            modeBadge.textContent = `โหมด: แก้ไข (${rec.data.policyNo || 'รายการเดิม'})`;
+            clearInvalid();
+            setFormData(rec.data);
+            showStatus('โหลดข้อมูลเข้าฟอร์มแล้ว สามารถแก้ไขแล้วกด "บันทึก" เพื่ออัปเดต', 'success');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        } else if (btn.dataset.action === 'delete') {
+          if (confirm('ต้องการลบรายการนี้ใช่หรือไม่?')) {
+            const next = records.filter(r => r.id !== id);
+            saveRecords(next);
+            if (editingId === id) {
+              editingId = null;
+              modeBadge.textContent = 'โหมด: เพิ่มรายการใหม่';
+            }
+            renderSavedTable();
+          }
+        }
+      });
+
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const records = loadRecords();
+        if (!records.length) {
+          alert('ยังไม่มีข้อมูลให้ส่งออก');
+          return;
+        }
+        const headers = Object.keys(records[0].data);
+        const rows = records.map(r =>
+          headers.map(h => `"${String(r.data[h] || '').replace(/"/g, '""')}"`).join(',')
+        );
+        const csvContent = '\uFEFF' + ['เวลาบันทึก,' + headers.join(','), ...records.map((r, i) => `"${r.savedAt}",${rows[i]}`)].join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `policy_records_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      document.getElementById('btnClearAll').addEventListener('click', () => {
+        if (!loadRecords().length) return;
+        if (confirm('ต้องการล้างข้อมูลที่บันทึกทั้งหมดใช่หรือไม่?')) {
+          localStorage.removeItem(STORAGE_KEY);
+          editingId = null;
+          modeBadge.textContent = 'โหมด: เพิ่มรายการใหม่';
+          renderSavedTable();
+        }
+      });
+
+      renderSavedTable();
+    })();
+  </script>
+</body>
+</html>
